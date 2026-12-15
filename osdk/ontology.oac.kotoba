@@ -1,0 +1,114 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-7516
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.tobaccopreparationschedulinglogistics.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-7516")
+  (:iri-base "https://itonami.cloud/ns/tobacco-preparation-scheduling-logistics#")
+
+  (class :tobacco-preparation-scheduling-logistics/CrewTaskRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:tobacco-preparation-scheduling-logistics/DomainGovernedArtifact])
+    (:primary-key :tobacco-preparation-scheduling-logistics/entityId)
+    (:required [:tobacco-preparation-scheduling-logistics/entityId :tobacco-preparation-scheduling-logistics/taskCode :tobacco-preparation-scheduling-logistics/assignedCrewId :tobacco-preparation-scheduling-logistics/scheduledStart :tobacco-preparation-scheduling-logistics/scheduledEnd :tobacco-preparation-scheduling-logistics/status :tobacco-preparation-scheduling-logistics/priorityLevel])
+    (:invariant "Every GovernorDecision must reference a valid targetActionId and be recorded within 24 hours of the triggering event.")
+    (:meaning "governor"))
+
+  (class :tobacco-preparation-scheduling-logistics/TobaccoCrew
+    (:extends [:kotoba/Resource])
+    (:implements [:tobacco-preparation-scheduling-logistics/DomainGovernedArtifact])
+    (:primary-key :tobacco-preparation-scheduling-logistics/entityId)
+    (:required [:tobacco-preparation-scheduling-logistics/entityId :tobacco-preparation-scheduling-logistics/crewName :tobacco-preparation-scheduling-logistics/iscoRoleCode :tobacco-preparation-scheduling-logistics/headcount :tobacco-preparation-scheduling-logistics/shiftStart :tobacco-preparation-scheduling-logistics/shiftEnd :tobacco-preparation-scheduling-logistics/isActive])
+    (:invariant "The actor state graph must follow the :intake -> :advise -> :govern -> :decide -> :commit pipeline; no state transition may skip the :govern")
+    (:meaning "actor"))
+
+  (class :tobacco-preparation-scheduling-logistics/SupplyBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:tobacco-preparation-scheduling-logistics/DomainGovernedArtifact])
+    (:primary-key :tobacco-preparation-scheduling-logistics/entityId)
+    (:required [:tobacco-preparation-scheduling-logistics/entityId :tobacco-preparation-scheduling-logistics/batchCode :tobacco-preparation-scheduling-logistics/materialType :tobacco-preparation-scheduling-logistics/quantityKg :tobacco-preparation-scheduling-logistics/intakeTimestamp :tobacco-preparation-scheduling-logistics/dispatchTimestamp :tobacco-preparation-scheduling-logistics/qualityGrade])
+    (:invariant "Advisor recommendations must include a safety assessment when isSafetyCritical is true on any linked CrewTaskRecord.")
+    (:meaning "advisor"))
+
+  (class :tobacco-preparation-scheduling-logistics/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:tobacco-preparation-scheduling-logistics/DomainGovernedArtifact])
+    (:primary-key :tobacco-preparation-scheduling-logistics/entityId)
+    (:required [:tobacco-preparation-scheduling-logistics/entityId :tobacco-preparation-scheduling-logistics/decisionCode :tobacco-preparation-scheduling-logistics/targetActionId :tobacco-preparation-scheduling-logistics/decidedBy :tobacco-preparation-scheduling-logistics/decisionTimestamp :tobacco-preparation-scheduling-logistics/rationale :tobacco-preparation-scheduling-logistics/confidenceScore])
+    (:invariant "An AuditLedgerEntry cannot be sealed unless its payloadHash is non-null and its eventTimestamp precedes the current time.")
+    (:meaning "sealer"))
+
+  (class :tobacco-preparation-scheduling-logistics/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:tobacco-preparation-scheduling-logistics/DomainGovernedArtifact])
+    (:primary-key :tobacco-preparation-scheduling-logistics/entityId)
+    (:required [:tobacco-preparation-scheduling-logistics/entityId :tobacco-preparation-scheduling-logistics/eventType :tobacco-preparation-scheduling-logistics/relatedEntityId :tobacco-preparation-scheduling-logistics/actorId :tobacco-preparation-scheduling-logistics/eventTimestamp :tobacco-preparation-scheduling-logistics/payloadHash :tobacco-preparation-scheduling-logistics/isImmutable])
+    (:invariant "A SupplyBatch with isRegulated=true must have a qualityGrade of A or B before dispatch is permitted.")
+    (:meaning "tracker"))
+
+  (relation :tobacco-preparation-scheduling-logistics/crewAssignedTasks
+    (:from :tobacco-preparation-scheduling-logistics/TobaccoCrew)
+    (:to :tobacco-preparation-scheduling-logistics/CrewTaskRecord)
+    (:foreign-key :tobacco-preparation-scheduling-logistics/entityId))
+
+  (relation :tobacco-preparation-scheduling-logistics/taskProcessesBatch
+    (:from :tobacco-preparation-scheduling-logistics/CrewTaskRecord)
+    (:to :tobacco-preparation-scheduling-logistics/SupplyBatch)
+    (:foreign-key :tobacco-preparation-scheduling-logistics/entityId))
+
+  (relation :tobacco-preparation-scheduling-logistics/governorDecisionsForTask
+    (:from :tobacco-preparation-scheduling-logistics/GovernorDecision)
+    (:to :tobacco-preparation-scheduling-logistics/CrewTaskRecord)
+    (:foreign-key :tobacco-preparation-scheduling-logistics/entityId))
+
+  (relation :tobacco-preparation-scheduling-logistics/auditTrailForBatch
+    (:from :tobacco-preparation-scheduling-logistics/AuditLedgerEntry)
+    (:to :tobacco-preparation-scheduling-logistics/SupplyBatch)
+    (:foreign-key :tobacco-preparation-scheduling-logistics/entityId))
+
+  (relation :tobacco-preparation-scheduling-logistics/auditTrailForCrew
+    (:from :tobacco-preparation-scheduling-logistics/AuditLedgerEntry)
+    (:to :tobacco-preparation-scheduling-logistics/TobaccoCrew)
+    (:foreign-key :tobacco-preparation-scheduling-logistics/entityId))
+
+  (action :tobacco-preparation-scheduling-logistics/assign-crew-task
+    (:target :tobacco-preparation-scheduling-logistics/CrewTaskRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assign a new task to a specific tobacco preparation crew, setting schedule, priority, and safety-critical flag."))
+
+  (action :tobacco-preparation-scheduling-logistics/complete-crew-task
+    (:target :tobacco-preparation-scheduling-logistics/CrewTaskRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a task as completed and trigger downstream audit ledger recording and batch progression."))
+
+  (action :tobacco-preparation-scheduling-logistics/register-supply-batch
+    (:target :tobacco-preparation-scheduling-logistics/SupplyBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log a new tobacco material batch at intake with quantity, material type, and regulatory classification."))
+
+  (action :tobacco-preparation-scheduling-logistics/dispatch-supply-batch
+    (:target :tobacco-preparation-scheduling-logistics/SupplyBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a batch as dispatched from the facility, recording dispatch timestamp and triggering compliance checks."))
+
+  (action :tobacco-preparation-scheduling-logistics/record-governor-decision
+    (:target :tobacco-preparation-scheduling-logistics/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log a governor approval, rejection, or escalation decision against a task or batch, with rationale and confidence score."))
+
+  (action :tobacco-preparation-scheduling-logistics/seal-audit-entry
+    (:target :tobacco-preparation-scheduling-logistics/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Seal an audit ledger entry as immutable, computing its payload hash and preventing further modification."))
+
+)
