@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TobaccoCrew } from './TobaccoCrew.js';
-import type { SupplyBatch } from './SupplyBatch.js';
-import type { GovernorDecision } from './GovernorDecision.js';
+import type { Isco7516SchemeEntry } from './Isco7516SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,35 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace CrewTaskRecord {
+export namespace Isco7516Receipt {
   export type PropertyKeys =
-    | 'assignedCrewId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'priorityLevel'
-    | 'scheduledEnd'
-    | 'scheduledStart'
-    | 'status'
-    | 'taskCode'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly assignedCrew: $SingleLinkAccessor<TobaccoCrew>;
-    readonly governingDecision: $SingleLinkAccessor<GovernorDecision>;
-    readonly processedBatches: SupplyBatch.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isco7516SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssignedCrewId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assignedCrewId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,12 +58,6 @@ export namespace CrewTaskRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -79,33 +70,39 @@ export namespace CrewTaskRecord {
     /**
      *   property status: active
      *
-     *   display name: 'PriorityLevel'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly priorityLevel: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScheduledEnd'
+     *   display name: 'ReceiptId'
      */
-    readonly scheduledEnd: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ScheduledStart'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly scheduledStart: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'RootCid'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TaskCode'
+     *   display name: 'SchemeEntryId'
      */
-    readonly taskCode: $PropType['string'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -118,38 +115,44 @@ export namespace CrewTaskRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<CrewTaskRecord, CrewTaskRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco7516Receipt, Isco7516Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CrewTaskRecord.Props = keyof CrewTaskRecord.Props,
-  > = $Osdk.Instance<CrewTaskRecord, OPTIONS, K>;
+    K extends keyof Isco7516Receipt.Props = keyof Isco7516Receipt.Props,
+  > = $Osdk.Instance<Isco7516Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CrewTaskRecord.Props = keyof CrewTaskRecord.Props,
+    K extends keyof Isco7516Receipt.Props = keyof Isco7516Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface CrewTaskRecord extends $ObjectTypeDefinition {
+export interface Isco7516Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'CrewTaskRecord';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco7516Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: CrewTaskRecord.ObjectSet;
-    props: CrewTaskRecord.Props;
-    linksType: CrewTaskRecord.Links;
-    strictProps: CrewTaskRecord.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'CrewTaskRecord';
-    description: 'A discrete work task assigned to a tobacco preparation or manufacturing crew member, tracked through its lifecycle from assignment to completion.';
-    displayName: 'Crew Task Record';
+    objectSet: Isco7516Receipt.ObjectSet;
+    props: Isco7516Receipt.Props;
+    linksType: Isco7516Receipt.Links;
+    strictProps: Isco7516Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco7516Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-7516.';
+    displayName: 'ISCO-7516 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,26 +160,24 @@ export interface CrewTaskRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assignedCrew: $ObjectMetadata.Link<TobaccoCrew, false>;
-      governingDecision: $ObjectMetadata.Link<GovernorDecision, false>;
-      processedBatches: $ObjectMetadata.Link<SupplyBatch, true>;
+      schemeEntry: $ObjectMetadata.Link<Isco7516SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AssignedCrewId'
+       *   display name: 'CanonicalTargetId'
        */
-      assignedCrewId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,12 +193,6 @@ export interface CrewTaskRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -210,33 +205,39 @@ export interface CrewTaskRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PriorityLevel'
+       *   display name: 'OntologyVerificationState'
        */
-      priorityLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScheduledEnd'
+       *   display name: 'ReceiptId'
        */
-      scheduledEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScheduledStart'
+       *   display name: 'RepositoryAnchorId'
        */
-      scheduledStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'RootCid'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TaskCode'
+       *   display name: 'SchemeEntryId'
        */
-      taskCode: $PropertyDef<'string', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,22 +250,28 @@ export interface CrewTaskRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.CrewTaskRecord';
+    rid: 'ri.Isco7516Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const CrewTaskRecord = {
+export const Isco7516Receipt = {
   type: 'object',
-  apiName: 'CrewTaskRecord',
+  apiName: 'Isco7516Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.CrewTaskRecord',
+    rid: 'ri.Isco7516Receipt',
   },
-} satisfies CrewTaskRecord & { internalDoNotUseMetadata: { rid: string } } as CrewTaskRecord;
+} satisfies Isco7516Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco7516Receipt;
